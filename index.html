@@ -2,7 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Roy's Portal">
+<meta name="theme-color" content="#0d1b4b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <title>Roy's Portal</title>
 <style>
   html,body{margin:0;height:100%;font-family:Arial,Helvetica,sans-serif;background:#f4f6fb;color:#1a237e}
@@ -22,6 +32,7 @@
     keeps a copy on the device (so the portal opens instantly and works on a poor connection),
     and picks up every new Apps Script deployment by itself.
     Only change SCRIPT_URL if you ever create a brand-new deployment with a different URL.        */
+try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
 (function () {
   var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyBgT5sPUFwLf1lnwHPcqLUdpAw3i4xol4jJUEg0GeVnNwtJI-xa1EmtbZqEzC9VUm1/exec';
   var CACHE = 'roys-portal-app', KEY = 'index.html', VKEY = 'roys-portal-ver';

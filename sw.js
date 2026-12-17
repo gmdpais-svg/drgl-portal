@@ -3,7 +3,7 @@
    and serves the map tiles that the Field Map saved for offline use.
    Server calls (script.google.com) are never cached here: the portal keeps unsent records
    in its own outbox and sends them when the phone is back on a network. */
-var V = 'drgl-shell-202612160850', SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
+var V = 'drgl-shell-202612171130', SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png', './apple-touch-icon.png', './apple-touch-icon-152.png', './apple-touch-icon-167.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(V).then(function (c) { return Promise.all(SHELL.map(function (u) { return c.add(u).catch(function () { }); })); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return /^drgl-shell-/.test(k) && k !== V; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });
 function timeout(ms, p) { return new Promise(function (res, rej) { var t = setTimeout(function () { rej(new Error('timeout')); }, ms); p.then(function (r) { clearTimeout(t); res(r); }, function (e) { clearTimeout(t); rej(e); }); }); }
