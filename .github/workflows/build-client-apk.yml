@@ -1,0 +1,53 @@
+name: Build a client app
+run-name: Client app ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      client_id: { description: 'Client id (from Roy''s Portal)', required: true }
+      app_name: { description: 'App name on the phone', required: true }
+      slug: { description: 'Short name, a-z and 0-9', required: true }
+      version_code: { description: 'Version number', required: true }
+      color: { description: 'Colour, #RRGGBB', required: false, default: '#0D1B4B' }
+      icon_b64: { description: 'Icon, base64 PNG (optional)', required: false, default: '' }
+      tag: { description: 'Release tag', required: true }
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v3
+        with: { gradle-version: '8.7' }
+      - name: Make this client's app
+        env:
+          C_ID: ${{ inputs.client_id }}
+          C_NAME: ${{ inputs.app_name }}
+          C_SLUG: ${{ inputs.slug }}
+          C_VC: ${{ inputs.version_code }}
+          C_COLOR: ${{ inputs.color }}
+          C_ICON: ${{ inputs.icon_b64 }}
+        run: |
+          pip install --quiet pillow
+          python3 .github/scripts/client_app.py
+      - name: Build the signed APK
+        env:
+          DRGL_KS_PASS: ${{ secrets.DRGL_KS_PASS }}
+          C_SLUG: ${{ inputs.slug }}
+          C_VC: ${{ inputs.version_code }}
+        run: |
+          if [ -z "$DRGL_KS_PASS" ]; then echo "::error::Add the repository secret DRGL_KS_PASS first"; exit 1; fi
+          gradle --no-daemon assembleRelease
+          S=$(echo "$C_SLUG" | tr -cd 'a-z0-9'); V=$(echo "$C_VC" | tr -cd '0-9')
+          cp app/build/outputs/apk/release/app-release.apk "client-$S-1.$V.apk"
+      - name: Publish the APK (kept out of Roy's Portal's own releases)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag }}
+          name: ${{ inputs.tag }}
+          prerelease: true
+          make_latest: false
+          files: client-*.apk
